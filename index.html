@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glorious Gospel Vim</title>
+    <meta name="description" content="A responsive, modern hymn book with searchable lyrics, audio playback, and personalized favorites.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Navbar -->
+    <header class="header">
+        <div class="container nav-container">
+            <a href="#home" class="logo" data-link>
+                <i data-lucide="book-open"></i>
+                Glorious Gospel Vim
+            </a>
+            <nav class="nav-links" id="nav-links">
+                <a href="#home" class="nav-link active" data-link>Home</a>
+                <a href="#search" class="nav-link" data-link>Browse</a>
+                <a href="#favorites" class="nav-link" data-link id="nav-favorites" class="hidden">Favorites</a>
+                <a href="#about" class="nav-link" data-link>About</a>
+                
+                <div id="auth-buttons" style="display:flex; gap: 0.5rem; margin-left:1rem;">
+                    <button class="btn btn-outline" onclick="window.location.hash='#login'">Log In</button>
+                    <button class="btn btn-primary" onclick="window.location.hash='#register'">Sign Up</button>
+                </div>
+                <!-- Logged in state dropdown / button -->
+                <div id="user-menu" class="hidden" style="display:none; align-items:center; gap: 1rem; margin-left:1rem;">
+                    <span id="user-greeting" class="text-sm font-weight-500"></span>
+                    <button class="btn btn-outline" id="btn-logout">Log Out</button>
+                </div>
+            </nav>
+            <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content App Container -->
+    <main id="app" class="container section">
+
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view-section active">
+            <div class="hero">
+                <h1>Find Inspiration in Worship</h1>
+                <p>Discover a rich collection of timeless hymns, complete with lyrics, audio, and your own personalized playlists.</p>
+                <div class="search-bar-hero">
+                    <input type="text" id="hero-search-input" placeholder="Search for a hymn, lyrics, or author...">
+                    <button class="btn btn-primary" id="hero-search-btn">Search</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: var(--spacing-xxl);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+                    <h2>Popular Hymns</h2>
+                    <a href="#search" class="btn btn-outline" data-link>View All</a>
+                </div>
+                <div class="grid grid-cols-3" id="popular-hymns-grid">
+                    <!-- Cards will be injected here -->
+                </div>
+            </div>
+
+            <div style="margin-top: var(--spacing-xxl);">
+                <h2>Categories</h2>
+                <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-md);" id="categories-container">
+                    <!-- Badges injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH / BROWSE VIEW -->
+        <div id="view-search" class="view-section">
+            <h1 style="margin-bottom: var(--spacing-lg);">Browse Hymns</h1>
+            <div style="display:flex; gap: var(--spacing-md); margin-bottom: var(--spacing-lg); flex-wrap: wrap;">
+                <input type="text" id="search-input" class="input-field" placeholder="Search by title, author, or lyrics..." style="flex: 1; min-width: 250px;">
+                <select id="category-filter" class="input-field" style="width: auto;">
+                    <option value="">All Categories</option>
+                    <!-- Options injected here -->
+                </select>
+            </div>
+            
+            <div class="grid grid-cols-1" style="display:block; column-count: 1; gap: var(--spacing-md);" id="search-results-list">
+                <!-- List instances injected here. Using a single column layout or grid if preferred -->
+            </div>
+            <div id="no-results" class="hidden text-center text-muted" style="padding: var(--spacing-xxl) 0;">
+                <i data-lucide="search-x" style="width: 48px; height: 48px; margin-bottom: var(--spacing-md);"></i>
+                <h3>No hymns found</h3>
+                <p>Try adjusting your search terms or filters.</p>
+            </div>
+        </div>
+
+        <!-- HYMN DETAIL VIEW -->
+        <div id="view-hymn" class="view-section">
+            <div style="max-width: 800px; margin: 0 auto; background: var(--color-bg-card); padding: var(--spacing-xl); border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0,0,0,0.03); position: relative;">
+                
+                <button class="btn btn-icon" id="btn-back" style="position: absolute; top: var(--spacing-lg); left: var(--spacing-lg);">
+                    <i data-lucide="arrow-left"></i>
+                </button>
+                
+                <div style="text-align: center; margin-bottom: var(--spacing-xl); padding-top: var(--spacing-lg);">
+                    <div id="hymn-detail-category" class="badge" style="margin-bottom: var(--spacing-sm);">Category</div>
+                    <h1 id="hymn-detail-title" style="font-size: 2.5rem; margin-bottom: 0;">Hymn Title</h1>
+                    <p id="hymn-detail-author" class="text-muted" style="font-style: italic; margin-top: var(--spacing-sm);">Author / Composer</p>
+                    
+                    <div style="margin-top: var(--spacing-lg); display: flex; justify-content: center; gap: var(--spacing-md);">
+                         <button class="btn btn-outline" id="btn-play-hymn">
+                             <i data-lucide="play"></i> Play Audio
+                         </button>
+                         <button class="btn btn-outline" id="btn-favorite-hymn">
+                             <i data-lucide="heart"></i> Add to Favorites
+                         </button>
+                    </div>
+                </div>
+
+                <div id="hymn-detail-lyrics" style="font-size: 1.125rem; line-height: 2; text-align: center; white-space: pre-line; color: var(--color-text-main);">
+                    <!-- Lyrics injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- FAVORITES VIEW -->
+        <div id="view-favorites" class="view-section">
+            <h1>Your Favorites</h1>
+            <p class="text-muted" style="margin-bottom: var(--spacing-lg);">Hymns you have saved for personal reflection and worship.</p>
+            
+            <div id="favorites-not-logged-in" class="hidden text-center" style="padding: var(--spacing-xxl) 0; background: var(--color-bg-card); border-radius: var(--radius-md);">
+                <i data-lucide="lock" style="width: 48px; height: 48px; color: var(--color-primary); margin-bottom: var(--spacing-md);"></i>
+                <h3>Log in to save favorites</h3>
+                <p style="margin-bottom: var(--spacing-md);">Create an account to save your favorite hymns across devices.</p>
+                <div style="display:flex; justify-content:center; gap: var(--spacing-sm);">
+                    <button class="btn btn-primary" onclick="window.location.hash='#login'">Log In</button>
+                    <button class="btn btn-outline" onclick="window.location.hash='#register'">Sign Up</button>
+                </div>
+            </div>
+
+            <div id="favorites-empty" class="hidden text-center" style="padding: var(--spacing-xxl) 0;">
+                <i data-lucide="heart" style="width: 48px; height: 48px; color: var(--color-text-muted); margin-bottom: var(--spacing-md);"></i>
+                <h3>No favorites yet</h3>
+                <p>Browse the collection and click the heart icon to save hymns here.</p>
+                <button class="btn btn-primary" onclick="window.location.hash='#search'" style="margin-top: var(--spacing-md);">Browse Hymns</button>
+            </div>
+
+            <div class="grid grid-cols-3" id="favorites-grid">
+                <!-- Favorite Cards injected here -->
+            </div>
+        </div>
+
+        <!-- LOGIN VIEW -->
+        <div id="view-login" class="view-section" style="max-width: 400px; margin: 0 auto; padding-top: var(--spacing-xxl);">
+            <div class="card" style="padding: var(--spacing-xl);">
+                <div style="text-align: center; margin-bottom: var(--spacing-lg);">
+                    <i data-lucide="user" style="width: 40px; height: 40px; color: var(--color-primary);"></i>
+                    <h2>Welcome Back</h2>
+                    <p class="text-muted">Log in to your account</p>
+                </div>
+                <!-- Simple mock login form -->
+                <form id="login-form">
+                    <div class="input-group">
+                        <label class="input-label">Username</label>
+                        <input type="text" id="login-username" class="input-field" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <input type="password" id="login-password" class="input-field" required>
+                    </div>
+                    <div id="login-error" class="hidden" style="color: var(--color-error); margin-bottom: var(--spacing-md); font-size: 0.875rem;"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+                </form>
+                <div style="text-align: center; margin-top: var(--spacing-md); font-size: 0.875rem;">
+                    Don't have an account? <a href="#register">Sign up</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTER VIEW -->
+        <div id="view-register" class="view-section" style="max-width: 400px; margin: 0 auto; padding-top: var(--spacing-xxl);">
+            <div class="card" style="padding: var(--spacing-xl);">
+                <div style="text-align: center; margin-bottom: var(--spacing-lg);">
+                    <i data-lucide="user-plus" style="width: 40px; height: 40px; color: var(--color-primary);"></i>
+                    <h2>Create Account</h2>
+                    <p class="text-muted">Join to save your favorite hymns</p>
+                </div>
+                <!-- Simple mock register form -->
+                <form id="register-form">
+                    <div class="input-group">
+                        <label class="input-label">Username</label>
+                        <input type="text" id="reg-username" class="input-field" required minlength="3">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <input type="password" id="reg-password" class="input-field" required minlength="6">
+                    </div>
+                    <div id="register-error" class="hidden" style="color: var(--color-error); margin-bottom: var(--spacing-md); font-size: 0.875rem;"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+                </form>
+                <div style="text-align: center; margin-top: var(--spacing-md); font-size: 0.875rem;">
+                    Already have an account? <a href="#login">Log in</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABOUT VIEW -->
+        <div id="view-about" class="view-section" style="max-width: 800px; margin: 0 auto;">
+            <div class="card" style="padding: var(--spacing-xl);">
+                <h1 style="text-align:center; margin-bottom: var(--spacing-lg);">About Glorious Gospel Vim</h1>
+                <p>Welcome to Glorious Gospel Vim, a digital repository dedicated to preserving and providing access to timeless hymns and spiritual songs. This application is designed to offer a clean, distraction-free environment for worship and reflection.</p>
+                <p style="margin-top: var(--spacing-md);">Built with responsive design in mind, you can access your favorite hymns anywhere, whether you are at home, on your mobile device, or in a congregational setting.</p>
+                <h3 style="margin-top: var(--spacing-lg);">Contact Us</h3>
+                <p>If you have any questions or suggestions for new hymns, please send us a message.</p>
+                <form id="contact-form" style="margin-top: var(--spacing-md);">
+                     <div class="input-group">
+                        <label class="input-label">Message</label>
+                        <textarea class="input-field" rows="4" required></textarea>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="alert('Message sent successfully! (Mock)')">Send Message</button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer style="background: var(--color-primary); color: white; padding: var(--spacing-xl) 0; margin-top: auto;">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-md);">
+            <div style="display: flex; align-items: center; gap: var(--spacing-sm); font-family: var(--font-heading); font-size: 1.25rem;">
+                <i data-lucide="book-open"></i> Glorious Gospel Vim
+            </div>
+            <p class="text-sm" style="color: rgba(255,255,255,0.7);">© 2026 Glorious Gospel Vim. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Fixed Audio Player (Hidden by default) -->
+    <div id="audio-player-container" class="audio-player-fixed">
+        <div class="container player-container">
+            <div class="player-info">
+                <i data-lucide="music" style="color: var(--color-primary);"></i>
+                <div>
+                    <div id="player-title" style="font-weight: 600; font-size: 0.95rem;">Hymn Title</div>
+                    <div id="player-author" class="text-muted" style="font-size: 0.8rem;">Author</div>
+                </div>
+            </div>
+            <audio id="html-audio-element" src="" preload="metadata"></audio>
+            <div class="player-controls">
+                <span id="player-time" class="text-sm text-muted">0:00 / 0:00</span>
+                <button class="btn btn-icon" id="btn-player-play"><i data-lucide="play"></i></button>
+                <button class="btn btn-icon" id="btn-player-pause" class="hidden" style="display:none;"><i data-lucide="pause"></i></button>
+                <button class="btn btn-icon" id="btn-player-close"><i data-lucide="x"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals or Toasts container -->
+    <div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px;"></div>
+
+    <script type="module" src="data.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
